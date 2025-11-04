@@ -1,0 +1,39 @@
+{% extends 'store/base.html' %}
+{% block title %}Checkout - Mini Store{% endblock %}
+{% block content %}
+<h1>Checkout</h1>
+{% if paid %}
+  <div class="alert alert-success">Payment successful! Your order <strong>#{{ order.id }}</strong> is confirmed.</div>
+  <p>Total Paid: ₹ {{ order.total_amount_in_inr }} <span class="converted-price" data-price-in-inr="{{ order.total_amount_in_inr }}"></span></p>
+  <a class="btn btn-primary" href="{% url 'home' %}">Continue Shopping</a>
+{% else %}
+  {% if cart.items.all %}
+    <h5>Order Summary</h5>
+    <ul class="list-group mb-3">
+      {% for item in cart.items.all %}
+      <li class="list-group-item d-flex justify-content-between">
+        <div>
+          <h6 class="my-0">{{ item.product.name }} × {{ item.quantity }}</h6>
+        </div>
+        <span data-price-in-inr="{{ item.subtotal_in_inr }}">₹ {{ item.subtotal_in_inr }} <span class="converted-price"></span></span>
+      </li>
+      {% endfor %}
+      <li class="list-group-item d-flex justify-content-between">
+        <span>Total</span>
+        <strong id="checkout-total" data-price-in-inr="{{ cart.total_in_inr }}">₹ {{ cart.total_in_inr }}</strong> <span class="converted-price"></span>
+      </li>
+    </ul>
+
+    <form method="post" class="card p-3">
+      {% csrf_token %}
+      <div class="mb-3">
+        <label class="form-label">Shipping Address</label>
+        <textarea class="form-control" name="shipping_address" rows="3" placeholder="123 Street, City, Country"></textarea>
+      </div>
+      <button type="submit" class="btn btn-success">Pay Now (Mock)</button>
+    </form>
+  {% else %}
+    <p>Your cart is empty.</p>
+  {% endif %}
+{% endif %}
+{% endblock %}
